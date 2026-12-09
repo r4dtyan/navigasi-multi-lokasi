@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proyek 2 — Aplikasi Navigasi Multi Lokasi | Raditya Adi Nugraha (5024251002)</title>
+  <!-- Leaflet CSS (OpenStreetMap) -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <style>
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-color: #cbd5e1;
+      --accent-gold: #eab308;
+      --accent-blue: #2563eb;
+      --accent-green: #059669;
+      --accent-red: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .app-header {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 1.25rem 2rem;
+      border-bottom: 3px solid var(--accent-gold);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .header-main {
+      max-width: 780px;
+    }
+
+    .header-badge {
+      display: inline-block;
+      background: var(--accent-gold);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      margin-bottom: 0.45rem;
+    }
+
+    .app-header h1 {
+      font-size: 1.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .app-header p {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .student-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(234, 179, 8, 0.55);
+      border-radius: 8px;
+      padding: 0.65rem 1rem;
+      font-size: 0.88rem;
+      color: #f8fafc;
+      min-width: 250px;
+    }
+
+    .student-card div {
+      margin: 0.15rem 0;
+    }
+
+    .student-card span {
+      color: #fde047;
+      font-weight: 700;
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.75rem 2rem;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .tab-btn {
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--border-color);
+      background: #f8fafc;
+      color: var(--text-main);
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-gold);
+      border-color: #ca8a04;
+      color: #0f172a;
+    }
+
+    .tab-content {
+      display: none;
+      padding: 1.25rem 2rem;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .map-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    #map {
+      width: 100%;
+      height: 580px;
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 0.75rem 1rem;
+      background: #f8fafc;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.82rem;
+    }
+
+    .map-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 2px solid #0f172a;
+    }
+
+    .dot-pickup {
+      background: var(--accent-gold);
+    }
+
+    .dot-dropoff {
+      background: var(--accent-blue);
+    }
+
+    .line-sample {
+      width: 18px;
+      height: 3px;
+      background: #64748b;
+      display: inline-block;
+    }
+
+    .control-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.25rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .instruction-list {
+      padding-left: 1.25rem;
+      font-size: 0.88rem;
+      color: #334155;
+      margin-bottom: 1rem;
+    }
+
+    .instruction-list li {
+      margin-bottom: 0.35rem;
+    }
+
+    .status-box {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      padding: 0.75rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .selection-summary {
+      font-size: 0.85rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .badge-pill {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin: 0.2rem 0.25rem 0.2rem 0;
+    }
+
+    .badge-pickup {
+      background: #fef08a;
+      color: #854d0e;
+      border: 1px solid #eab308;
+    }
+
+    .badge-dropoff {
+      background: #dbeafe;
+      color: #1e40af;
+      border: 1px solid #3b82f6;
+    }
+
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      padding: 0.55rem 0.9rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    .btn-success {
+      background: var(--accent-green);
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      border-color: #0f172a;
+      color: #0f172a;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    .result-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .result-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.1rem;
+      border-left: 5px solid var(--accent-blue);
+    }
+
+    .result-card.greedy {
+      border-left-color: var(--accent-green);
+    }
+
+    .result-card.compare {
+      border-left-color: var(--accent-gold);
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+    }
+
+    .total-badge {
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      background: #f1f5f9;
+    }
+
+    .leg-list {
+      list-style: none;
+      font-size: 0.84rem;
+    }
+
+    .leg-item {
+      padding: 0.55rem 0;
+      border-top: 1px dashed #e2e8f0;
+    }
+
+    .road-steps {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin-top: 0.2rem;
+    }
+
+    .node-marker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: #0f172a;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    }
+
+    .node-marker.is-pickup {
+      background: var(--accent-gold);
+      border-color: #713f12;
+      transform: scale(1.15);
+    }
+
+    .node-marker.is-dropoff {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border-color: #1e3a8a;
+    }
+
+    .edge-weight-label {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      padding: 1px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+    }
+
+    .structure-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .structure-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1rem;
+      font-size: 0.85rem;
+    }
+
+    .structure-box h3 {
+      margin-bottom: 0.5rem;
+      font-size: 0.98rem;
+    }
+
+    .structure-box pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 0.75rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 0.78rem;
+      margin-top: 0.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      #map {
+        height: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-main">
+      <div class="header-badge">Struktur Data dan Analisa Algoritma (EC234303)</div>
+      <h1>Proyek 2 — Aplikasi Navigasi Multi Lokasi</h1>
+      <p>
+        Satu kurir, satu titik jemput, beberapa titik antar. Menjawab dua pertanyaan utama:
+        <strong>lewat jalan mana</strong> (Dijkstra), dan <strong>titik mana yang didatangi lebih dulu</strong> (Sesuai Urutan vs Greedy).
+      </p>
+    </div>
+    <div class="student-card">
+      <div><span>Nama :</span> Raditya Adi Nugraha</div>
+      <div><span>NRP  :</span> 5024251002</div>
+    </div>
+  </header>
+
+  <nav class="tab-bar">
+    <button class="tab-btn active" data-tab="view-navigasi">Simulasi Navigasi</button>
+    <button class="tab-btn" data-tab="view-struktur">Inspeksi Graph, Tree, BFS & DFS (EAS)</button>
+  </nav>
+
+  <!-- TAB 1: SIMULASI NAVIGASI -->
+  <main id="view-navigasi" class="tab-content active">
+    <div class="workspace">
+      <!-- Kolom Kiri: Peta OpenStreetMap -->
+      <section class="map-section">
+        <div id="map"></div>
+        <div class="map-legend">
+          <span><i class="dot dot-pickup"></i> Titik Jemput</span>
+          <span><i class="dot dot-dropoff"></i> Titik Antar (Angka = urutan klik)</span>
+          <span><i class="line-sample"></i> Ruas Jalan (angka = jarak km)</span>
+        </div>
+      </section>
+
+      <!-- Kolom Kanan: Panel Kontrol & Hasil -->
+      <aside class="control-section">
+        <div class="card">
+          <h2>Coba Sendiri</h2>
+          <ol class="instruction-list">
+            <li>Klik <strong>satu tempat</strong> di peta sebagai <strong>titik jemput</strong>.</li>
+            <li>Klik <strong>2 sampai 5 tempat</strong> lain sebagai <strong>titik antar</strong> sesuai urutan pilihan Anda.</li>
+            <li>Jalankan simulasi untuk melihat rute, jarak tiap ruas, dan perbandingan efisiensi.</li>
+          </ol>
+
+          <div id="status-box" class="status-box">
+            Klik sebuah tempat di peta untuk menjadikannya <strong>titik jemput</strong>.
+          </div>
+
+          <div id="selection-summary" class="selection-summary"></div>
+
+          <div class="button-group">
+            <button id="btn-inorder" class="btn btn-primary" disabled>Sesuai Urutan</button>
+            <button id="btn-greedy" class="btn btn-success" disabled>Otomatis (Greedy Algorithm)</button>
+            <button id="btn-compare" class="btn btn-outline" disabled>Bandingkan</button>
+            <button id="btn-reset" class="btn btn-danger">Ulang</button>
+          </div>
+        </div>
+
+        <!-- Area Output Rute & Jarak -->
+        <div id="result-panel" class="result-panel"></div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- TAB 2: INSPEKSI STRUKTUR DATA (PERSIAPAN EAS) -->
+  <section id="view-struktur" class="tab-content">
+    <div class="card structure-card">
+      <h2>Visualisasi Representasi Graph, Shortest Path Tree, BFS & DFS</h2>
+      <p style="color: var(--text-muted); font-size: 0.9rem;">
+        Pilih titik jemput pada tab <strong>Simulasi Navigasi</strong> untuk melihat hasil penelusuran
+        <strong>BFS (Breadth-First Search)</strong>, <strong>DFS (Depth-First Search)</strong>, dan
+        <strong>Shortest Path Tree (Dijkstra)</strong> yang berakar dari titik tersebut.
+      </p>
+      <div id="structure-output" class="structure-grid"></div>
+    </div>
+  </section>
+
+  <!-- Leaflet JS -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <script>
+    /* =========================================================================
+       1. DATA GRAPH LOKASI (WEIGHTED UNDIRECTED GRAPH G = (V, E))
+       ========================================================================= */
+    const GRAPH_NODES = {
+      kampus_c: { id: "kampus_c", name: "Kampus C Unair", lat: -7.2683, lng: 112.7842 },
+      rs_unair: { id: "rs_unair", name: "RS Unair", lat: -7.2705, lng: 112.7835 },
+      galaxy_mall: { id: "galaxy_mall", name: "Galaxy Mall", lat: -7.2755, lng: 112.7812 },
+      asrama_haji: { id: "asrama_haji", name: "Asrama Haji", lat: -7.2832, lng: 112.7805 },
+      bundaran_its: { id: "bundaran_its", name: "Bundaran ITS", lat: -7.2768, lng: 112.7905 },
+      pens: { id: "pens", name: "PENS", lat: -7.2756, lng: 112.7938 },
+      pakuwon_city: { id: "pakuwon_city", name: "Pakuwon City", lat: -7.2748, lng: 112.8058 },
+      masjid_manarul: { id: "masjid_manarul", name: "Masjid Manarul", lat: -7.2798, lng: 112.7932 },
+      perpustakaan: { id: "perpustakaan", name: "Perpustakaan ITS", lat: -7.2812, lng: 112.7955 },
+      tower_2: { id: "tower_2", name: "Tower 2 ITS", lat: -7.2845, lng: 112.7962 },
+      asrama_its: { id: "asrama_its", name: "Asrama ITS", lat: -7.2872, lng: 112.7912 },
+      hang_tuah: { id: "hang_tuah", name: "Hang Tuah", lat: -7.2912, lng: 112.7945 },
+      pasar_keputih: { id: "pasar_keputih", name: "Pasar Keputih", lat: -7.2888, lng: 112.8012 },
+      term_keputih: { id: "term_keputih", name: "Term. Keputih", lat: -7.2942, lng: 112.8035 }
+    };
+
+    const GRAPH_EDGES = [
+      { from: "kampus_c", to: "rs_unair", weight: 1.4 },
+      { from: "rs_unair", to: "galaxy_mall", weight: 1.6 },
+      { from: "galaxy_mall", to: "asrama_haji", weight: 1.7 },
+      { from: "galaxy_mall", to: "bundaran_its", weight: 2.1 },
+      { from: "asrama_haji", to: "bundaran_its", weight: 1.8 },
+      { from: "bundaran_its", to: "pens", weight: 1.1 },
+      { from: "bundaran_its", to: "masjid_manarul", weight: 0.9 },
+      { from: "pens", to: "pakuwon_city", weight: 1.8 },
+      { from: "pens", to: "perpustakaan", weight: 1.3 },
+      { from: "masjid_manarul", to: "perpustakaan", weight: 1.1 },
+      { from: "masjid_manarul", to: "asrama_its", weight: 1.4 },
+      { from: "perpustakaan", to: "tower_2", weight: 1.4 },
+      { from: "tower_2", to: "asrama_its", weight: 1.0 },
+      { from: "tower_2", to: "hang_tuah", weight: 1.0 },
+      { from: "tower_2", to: "pasar_keputih", weight: 1.2 },
+      { from: "asrama_its", to: "hang_tuah", weight: 0.8 },
+      { from: "hang_tuah", to: "pasar_keputih", weight: 0.9 },
+      { from: "pakuwon_city", to: "pasar_keputih", weight: 2.4 },
+      { from: "pasar_keputih", to: "term_keputih", weight: 0.8 }
+    ];
+
+    function buildAdjacencyList(nodes, edges) {
+      const adj = {};
+      Object.keys(nodes).forEach((id) => {
+        adj[id] = [];
+      });
+      edges.forEach(({ from, to, weight }) => {
+        adj[from].push({ node: to, weight });
+        adj[to].push({ node: from, weight });
+      });
+      return adj;
+    }
+
+    /* =========================================================================
+       2. STRUKTUR DATA & ALGORITMA (MIN-HEAP, DIJKSTRA, GREEDY, BFS, DFS)
+       ========================================================================= */
+    class MinPriorityQueue {
+      constructor() {
+        this.heap = [];
+      }
+
+      enqueue(node, priority) {
+        this.heap.push({ node, priority });
+        this._bubbleUp(this.heap.length - 1);
+      }
+
+      dequeue() {
+        if (this.isEmpty()) return null;
+        const min = this.heap[0];
+        const end = this.heap.pop();
+        if (!this.isEmpty()) {
+          this.heap[0] = end;
+          this._sinkDown(0);
+        }
+        return min;
+      }
+
+      isEmpty() {
+        return this.heap.length === 0;
+      }
+
+      _bubbleUp(index) {
+        const element = this.heap[index];
+        while (index > 0) {
+          const parentIdx = Math.floor((index - 1) / 2);
+          const parent = this.heap[parentIdx];
+          if (element.priority >= parent.priority) break;
+          this.heap[parentIdx] = element;
+          this.heap[index] = parent;
+          index = parentIdx;
+        }
+      }
+
+      _sinkDown(index) {
+        const length = this.heap.length;
+        const element = this.heap[index];
+        while (true) {
+          const leftIdx = 2 * index + 1;
+          const rightIdx = 2 * index + 2;
+          let swapIdx = null;
+
+          if (leftIdx < length && this.heap[leftIdx].priority < element.priority) {
+            swapIdx = leftIdx;
+          }
+          if (
+            rightIdx < length &&
+            this.heap[rightIdx].priority <
+              (swapIdx === null ? element.priority : this.heap[leftIdx].priority)
+          ) {
+            swapIdx = rightIdx;
+          }
+          if (swapIdx === null) break;
+          this.heap[index] = this.heap[swapIdx];
+          this.heap[swapIdx] = element;
+          index = swapIdx;
+        }
+      }
+    }
+
+    function dijkstra(adjList, startId, endId) {
+      const distances = {};
+      const previous = {};
+      const visited = new Set();
+      const pq = new MinPriorityQueue();
+
+      Object.keys(adjList).forEach((nodeId) => {
+        distances[nodeId] = Infinity;
+        previous[nodeId] = null;
+      });
+
+      distances[startId] = 0;
+      pq.enqueue(startId, 0);
+
+      while (!pq.isEmpty()) {
+        const { node: current } = pq.dequeue();
+        if (visited.has(current)) continue;
+        visited.add(current);
+
+        if (current === endId) break;
+
+        for (const neighbor of adjList[current]) {
+          if (visited.has(neighbor.node)) continue;
+          const candidateDist = distances[current] + neighbor.weight;
+          if (candidateDist < distances[neighbor.node]) {
+            distances[neighbor.node] = Number(candidateDist.toFixed(2));
+            previous[neighbor.node] = current;
+            pq.enqueue(neighbor.node, distances[neighbor.node]);
+          }
+        }
+      }
+
+      const path = [];
+      let curr = endId;
+      while (curr !== null && curr !== undefined) {
+        path.unshift(curr);
+        curr = previous[curr];
+      }
+
+      const segments = [];
+      for (let i = 0; i < path.length - 1; i++) {
+        const u = path[i];
+        const v = path[i + 1];
+        const edge = adjList[u].find((e) => e.node === v);
+        segments.push({ from: u, to: v, weight: edge ? edge.weight : 0 });
+      }
+
+      return {
+        distance: endId ? distances[endId] : 0,
+        path,
+        segments,
+        shortestPathTree: previous
+      };
+    }
+
+    function calculateInOrderRoute(adjList, pickupId, dropoffIds) {
+      const sequence = [pickupId, ...dropoffIds];
+      const legs = [];
+      let totalDistance = 0;
+
+      for (let i = 0; i < sequence.length - 1; i++) {
+        const from = sequence[i];
+        const to = sequence[i + 1];
+        const shortest = dijkstra(adjList, from, to);
+
+        legs.push({
+          step: i + 1,
+          from,
+          to,
+          legDistance: shortest.distance,
+          path: shortest.path,
+          segments: shortest.segments
+        });
+
+        totalDistance = Number((totalDistance + shortest.distance).toFixed(2));
+      }
+
+      return {
+        mode: "Sesuai Urutan",
+        visitOrder: dropoffIds,
+        legs,
+        totalDistance
+      };
+    }
+
+    function calculateGreedyRoute(adjList, pickupId, dropoffIds) {
+      let current = pickupId;
+      const unvisited = [...dropoffIds];
+      const visitOrder = [];
+      const legs = [];
+      let totalDistance = 0;
+      let step = 1;
+
+      while (unvisited.length > 0) {
+        let bestTarget = null;
+        let bestResult = null;
+
+        for (const candidate of unvisited) {
+          const result = dijkstra(adjList, current, candidate);
+          if (bestResult === null || result.distance < bestResult.distance) {
+            bestResult = result;
+            bestTarget = candidate;
+          }
+        }
+
+        visitOrder.push(bestTarget);
+        legs.push({
+          step,
+          from: current,
+          to: bestTarget,
+          legDistance: bestResult.distance,
+          path: bestResult.path,
+          segments: bestResult.segments
+        });
+
+        totalDistance = Number((totalDistance + bestResult.distance).toFixed(2));
+        current = bestTarget;
+        unvisited.splice(unvisited.indexOf(bestTarget), 1);
+        step++;
+      }
+
+      return {
+        mode: "Otomatis (Greedy Algorithm)",
+        visitOrder,
+        legs,
+        totalDistance
+      };
+    }
+
+    function runBFS(adjList, startId) {
+      const visited = new Set([startId]);
+      const queue = [startId];
+      const order = [];
+
+      while (queue.length > 0) {
+        const current = queue.shift();
+        order.push(current);
+
+        for (const neighbor of adjList[current]) {
+          if (!visited.has(neighbor.node)) {
+            visited.add(neighbor.node);
+            queue.push(neighbor.node);
+          }
+        }
+      }
+      return order;
+    }
+
+    function runDFS(adjList, startId, visited = new Set(), order = []) {
+      visited.add(startId);
+      order.push(startId);
+
+      for (const neighbor of adjList[startId]) {
+        if (!visited.has(neighbor.node)) {
+          runDFS(adjList, neighbor.node, visited, order);
+        }
+      }
+      return order;
+    }
+
+    /* =========================================================================
+       3. INISIALISASI PETA OPENSTREETMAP & PENGENDALI INTERAKSI UI
+       ========================================================================= */
+    const adjacencyList = buildAdjacencyList(GRAPH_NODES, GRAPH_EDGES);
+    let pickupNode = null;
+    let dropoffNodes = [];
+
+    const map = L.map("map").setView([-7.281, 112.793], 14);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+
+    const baseNetworkLayer = L.layerGroup().addTo(map);
+    const routeOverlayLayer = L.layerGroup().addTo(map);
+    const nodeMarkers = {};
+
+    const statusBox = document.getElementById("status-box");
+    const selectionSummary = document.getElementById("selection-summary");
+    const resultPanel = document.getElementById("result-panel");
+    const structureOutput = document.getElementById("structure-output");
+
+    const btnInOrder = document.getElementById("btn-inorder");
+    const btnGreedy = document.getElementById("btn-greedy");
+    const btnCompare = document.getElementById("btn-compare");
+    const btnReset = document.getElementById("btn-reset");
+
+    function renderBaseGraph() {
+      baseNetworkLayer.clearLayers();
+
+      GRAPH_EDGES.forEach(({ from, to, weight }) => {
+        const nodeA = GRAPH_NODES[from];
+        const nodeB = GRAPH_NODES[to];
+        const latLngs = [
+          [nodeA.lat, nodeA.lng],
+          [nodeB.lat, nodeB.lng]
+        ];
+
+        L.polyline(latLngs, {
+          color: "#64748b",
+          weight: 3,
+          opacity: 0.65,
+          dashArray: "5, 6"
+        }).addTo(baseNetworkLayer);
+
+        const midLat = (nodeA.lat + nodeB.lat) / 2;
+        const midLng = (nodeA.lng + nodeB.lng) / 2;
+        L.marker([midLat, midLng], {
+          interactive: false,
+          icon: L.divIcon({
+            className: "",
+            html: `<span class="edge-weight-label">${weight}</span>`,
+            iconSize: [28, 16],
+            iconAnchor: [14, 8]
+          })
+        }).addTo(baseNetworkLayer);
+      });
+    }
+
+    function renderNodeMarkers() {
+      Object.values(GRAPH_NODES).forEach((node) => {
+        const marker = L.marker([node.lat, node.lng], {
+          icon: createNodeIcon(node.id)
+        }).addTo(map);
+
+        marker.bindTooltip(node.name, {
+          permanent: true,
+          direction: "top",
+          offset: [0, -14]
+        });
+
+        marker.on("click", () => handleNodeClick(node.id));
+        nodeMarkers[node.id] = marker;
+      });
+    }
+
+    function createNodeIcon(nodeId) {
+      let label = "";
+      let extraClass = "";
+
+      if (pickupNode === nodeId) {
+        label = "J";
+        extraClass = "is-pickup";
+      } else if (dropoffNodes.includes(nodeId)) {
+        label = String(dropoffNodes.indexOf(nodeId) + 1);
+        extraClass = "is-dropoff";
+      }
+
+      return L.divIcon({
+        className: "",
+        html: `<div class="node-marker ${extraClass}">${label}</div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+      });
+    }
+
+    function refreshMarkers() {
+      Object.keys(nodeMarkers).forEach((nodeId) => {
+        nodeMarkers[nodeId].setIcon(createNodeIcon(nodeId));
+      });
+    }
+
+    function handleNodeClick(nodeId) {
+      routeOverlayLayer.clearLayers();
+      resultPanel.innerHTML = "";
+
+      if (pickupNode === null) {
+        pickupNode = nodeId;
+      } else if (pickupNode === nodeId) {
+        resetAll();
+        return;
+      } else if (dropoffNodes.includes(nodeId)) {
+        dropoffNodes = dropoffNodes.filter((id) => id !== nodeId);
+      } else {
+        if (dropoffNodes.length >= 5) {
+          alert("Maksimal 5 titik antar diperbolehkan.");
+          return;
+        }
+        dropoffNodes.push(nodeId);
+      }
+
+      refreshMarkers();
+      updateControlUI();
+      renderStructureInspection();
+    }
+
+    function updateControlUI() {
+      const ready = pickupNode !== null && dropoffNodes.length >= 2;
+      btnInOrder.disabled = !ready;
+      btnGreedy.disabled = !ready;
+      btnCompare.disabled = !ready;
+
+      if (!pickupNode) {
+        statusBox.innerHTML =
+          "Klik sebuah tempat di peta untuk menjadikannya <strong>titik jemput</strong>.";
+        selectionSummary.innerHTML = "";
+        return;
+      }
+
+      if (dropoffNodes.length < 2) {
+        statusBox.innerHTML = `Titik jemput dipilih: <strong>${GRAPH_NODES[pickupNode].name}</strong>. Pilih minimal <strong>2 titik antar</strong> (maks. 5).`;
+      } else {
+        statusBox.innerHTML = `Siap disimulasikan! Pilih <strong>Sesuai Urutan</strong>, <strong>Otomatis (Greedy)</strong>, atau <strong>Bandingkan</strong>.`;
+      }
+
+      let badgesHTML = `<div><span class="badge-pill badge-pickup">Jemput: ${GRAPH_NODES[pickupNode].name}</span></div>`;
+      if (dropoffNodes.length > 0) {
+        badgesHTML += `<div style="margin-top:4px;">`;
+        dropoffNodes.forEach((id, idx) => {
+          badgesHTML += `<span class="badge-pill badge-dropoff">${idx + 1}. ${GRAPH_NODES[id].name}</span>`;
+        });
+        badgesHTML += `</div>`;
+      }
+      selectionSummary.innerHTML = badgesHTML;
+    }
+
+    function drawRouteOnMap(routeResult, color, dashArray = null, offset = 0) {
+      routeResult.legs.forEach((leg) => {
+        const coords = leg.path.map((nodeId) => [
+          GRAPH_NODES[nodeId].lat + offset,
+          GRAPH_NODES[nodeId].lng + offset
+        ]);
+
+        L.polyline(coords, {
+          color,
+          weight: 5,
+          opacity: 0.9,
+          dashArray
+        }).addTo(routeOverlayLayer);
+      });
+    }
+
+    function buildResultCardHTML(routeResult, cardTypeClass = "") {
+      const visitNames = [
+        GRAPH_NODES[pickupNode].name,
+        ...routeResult.visitOrder.map((id) => GRAPH_NODES[id].name)
+      ].join(" → ");
+
+      const legsHTML = routeResult.legs
+        .map((leg) => {
+          const segmentText = leg.segments
+            .map(
+              (s) =>
+                `${GRAPH_NODES[s.from].name} → ${GRAPH_NODES[s.to].name} (${s.weight} km)`
+            )
+            .join(" | ");
+
+          return `
+            <li class="leg-item">
+              <strong>Tahap ${leg.step}:</strong> ${GRAPH_NODES[leg.from].name} → ${GRAPH_NODES[leg.to].name}
+              (<strong>${leg.legDistance} km</strong>)
+              <div class="road-steps">Ruas jalan: ${segmentText}</div>
+            </li>
+          `;
+        })
+        .join("");
+
+      return `
+        <div class="result-card ${cardTypeClass}">
+          <div class="result-header">
+            <h3>${routeResult.mode}</h3>
+            <span class="total-badge">Total: ${routeResult.totalDistance} km</span>
+          </div>
+          <p style="font-size:0.85rem; margin-bottom:0.6rem;">
+            <strong>Urutan Kunjungan:</strong> ${visitNames}
+          </p>
+          <ul class="leg-list">${legsHTML}</ul>
+        </div>
+      `;
+    }
+
+    btnInOrder.addEventListener("click", () => {
+      routeOverlayLayer.clearLayers();
+      const res = calculateInOrderRoute(adjacencyList, pickupNode, dropoffNodes);
+      drawRouteOnMap(res, "#2563eb");
+      resultPanel.innerHTML = buildResultCardHTML(res, "");
+    });
+
+    btnGreedy.addEventListener("click", () => {
+      routeOverlayLayer.clearLayers();
+      const res = calculateGreedyRoute(adjacencyList, pickupNode, dropoffNodes);
+      drawRouteOnMap(res, "#059669");
+      resultPanel.innerHTML = buildResultCardHTML(res, "greedy");
+    });
+
+    btnCompare.addEventListener("click", () => {
+      routeOverlayLayer.clearLayers();
+      const inOrderRes = calculateInOrderRoute(adjacencyList, pickupNode, dropoffNodes);
+      const greedyRes = calculateGreedyRoute(adjacencyList, pickupNode, dropoffNodes);
+
+      drawRouteOnMap(inOrderRes, "#2563eb", null, 0);
+      drawRouteOnMap(greedyRes, "#059669", "8, 8", 0.00025);
+
+      const diff = Number((inOrderRes.totalDistance - greedyRes.totalDistance).toFixed(2));
+      let summaryText = "";
+      if (diff > 0) {
+        const pct = ((diff / inOrderRes.totalDistance) * 100).toFixed(1);
+        summaryText = `<strong>Greedy Algorithm lebih hemat ${diff} km (${pct}%)</strong> dibandingkan urutan pilihan manual.`;
+      } else if (diff < 0) {
+        summaryText = `Urutan pilihan Anda lebih pendek <strong>${Math.abs(diff)} km</strong> dibanding pendekatan Greedy lokal.`;
+      } else {
+        summaryText = `Kedua metode menghasilkan total jarak tempuh yang sama (<strong>${inOrderRes.totalDistance} km</strong>).`;
+      }
+
+      resultPanel.innerHTML = `
+        <div class="result-card compare">
+          <h3>Hasil Perbandingan</h3>
+          <p style="font-size:0.88rem; margin-top:0.35rem;">${summaryText}</p>
+          <p style="font-size:0.8rem; color:#64748b; margin-top:0.35rem;">
+            Garis Biru Solid = Sesuai Urutan (${inOrderRes.totalDistance} km) |
+            Garis Hijau Putus-putus = Greedy Algorithm (${greedyRes.totalDistance} km)
+          </p>
+        </div>
+        ${buildResultCardHTML(inOrderRes, "")}
+        ${buildResultCardHTML(greedyRes, "greedy")}
+      `;
+    });
+
+    function resetAll() {
+      pickupNode = null;
+      dropoffNodes = [];
+      routeOverlayLayer.clearLayers();
+      resultPanel.innerHTML = "";
+      refreshMarkers();
+      updateControlUI();
+      renderStructureInspection();
+    }
+
+    btnReset.addEventListener("click", resetAll);
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-content").forEach((c) => c.classList.remove("active"));
+
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "view-navigasi") {
+          map.invalidateSize();
+        }
+      });
+    });
+
+    function renderStructureInspection() {
+      const startId = pickupNode || "bundaran_its";
+      const bfsOrder = runBFS(adjacencyList, startId).map((id) => GRAPH_NODES[id].name);
+      const dfsOrder = runDFS(adjacencyList, startId).map((id) => GRAPH_NODES[id].name);
+
+      const fullTree = dijkstra(adjacencyList, startId, null).shortestPathTree;
+      const treeLines = Object.entries(fullTree)
+        .map(([child, parent]) => {
+          const childName = GRAPH_NODES[child].name;
+          const parentName = parent ? GRAPH_NODES[parent].name : "ROOT (Titik Awal)";
+          return `${childName}  <--  ${parentName}`;
+        })
+        .join("\n");
+
+      const adjText = Object.entries(adjacencyList)
+        .map(([nodeId, neighbors]) => {
+          const list = neighbors
+            .map((n) => `${GRAPH_NODES[n.node].name}(${n.weight}km)`)
+            .join(", ");
+          return `${GRAPH_NODES[nodeId].name}: [${list}]`;
+        })
+        .join("\n");
+
+      structureOutput.innerHTML = `
+        <div class="structure-box">
+          <h3>1. Representasi Graph (Adjacency List)</h3>
+          <p>Total Simpul (V): <strong>${Object.keys(GRAPH_NODES).length}</strong> | Total Ruas (E): <strong>${GRAPH_EDGES.length}</strong></p>
+          <pre>${adjText}</pre>
+        </div>
+        <div class="structure-box">
+          <h3>2. Shortest Path Tree (Dijkstra)</h3>
+          <p>Akar pohon dari <strong>${GRAPH_NODES[startId].name}</strong> ke seluruh simpul:</p>
+          <pre>${treeLines}</pre>
+        </div>
+        <div class="structure-box">
+          <h3>3. BFS (Breadth-First Search)</h3>
+          <p>Penelusuran melebar per level dari <strong>${GRAPH_NODES[startId].name}</strong>:</p>
+          <pre>${bfsOrder.join(" → ")}</pre>
+        </div>
+        <div class="structure-box">
+          <h3>4. DFS (Depth-First Search)</h3>
+          <p>Penelusuran mendalam (rekursif) dari <strong>${GRAPH_NODES[startId].name}</strong>:</p>
+          <pre>${dfsOrder.join(" → ")}</pre>
+        </div>
+      `;
+    }
+
+    renderBaseGraph();
+    renderNodeMarkers();
+    updateControlUI();
+    renderStructureInspection();
+  </script>
+</body>
+</html>
