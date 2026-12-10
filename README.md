@@ -9,6 +9,8 @@ Aplikasi web simulasi navigasi multi-tujuan berbasis **OpenStreetMap (Leaflet.js
 4. **Mode Bandingkan:** Menampilkan rute *Sesuai Urutan* dan *Greedy Algorithm* secara bersamaan di peta beserta selisih jarak tempuh (km & persentase).
 5. **Inspeksi Struktur Data (Persiapan EAS):** Menampilkan struktur **Adjacency List**, **Shortest Path Tree**, urutan traversal **BFS**, dan **DFS**.
 
+## Link gdrive video: https://drive.google.com/file/d/1Gbwi8L_0jQVZ6_ZFgOS5PCJVVZVqCcZn/view?usp=drive_link
+
 ## Cara Menjalankan
 1. Clone atau unduh repository ini.
 2. Buka file `index.html` langsung menggunakan browser (Chrome/Edge/Firefox) atau jalankan melalui ekstensi **Live Server** di VS Code.
